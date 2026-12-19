@@ -24,3 +24,9 @@ taskset -c 30 python3 -I -B scripts/bench-window.py de3b1da0a8179e8d2bdf394b40c9
 ```
 
 The driver generates 293,549 unique alerts, 9,174 identical repeats, 32 rule IDs and three annotation classes over seven days (59,535,244 bytes). Execution and detection joins are empty to isolate normal-window reporting. It checks the independent counts and the complete output digest in every phase. `python3 -B -m unittest detect.report.test_window_stream` also checks a shuffled 10,000-ID differential fixture, mutable rows, duplicate conflicts, late malformed records, time boundaries and input limits. `make test` runs the repository suite.
+
+## Regression checks
+
+Run `make test-python` on a configured checkout for the Python suite, including the streaming window tests. To exercise the reporting code alone, run `python3 -E -s -B -m unittest detect/report/test_*.py` from the repository root.
+
+All 57 reporting tests passed, including full-index equivalence, exact timestamp and mutable-input handling, and rejection of a late invalid record before any partial output. The offline `make test` run on the measured implementation passed with three skips before the three new reporting tests joined the default target. The report-only rerun covers all seven modules after that change. The separate image publishing workflow requires a configured protected deployment context. No publishing credentials or policy changes are needed for the benchmark.

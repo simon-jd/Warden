@@ -88,7 +88,7 @@ test-kyverno: $(GO) $(KYVERNO) | $(TEST_TMP)
 
 test-python:
 	$(PY) -m unittest discover -s scripts -t scripts
-	$(PY_REPO) -m unittest detect.report.test_coverage detect.report.test_detection_metrics detect.report.test_detection_report \
+	$(PY_REPO) -m unittest detect.report.test_coverage detect.report.test_detection_metrics detect.report.test_window_stream detect.report.test_detection_report \
 		detect.report.test_alert_import detect.report.test_observation detect.tests.backpressure_test \
 		detect.falco.test_collector detect.falco.test_recorder detect.falco.test_bindings detect.falco.test_detector \
 		detect.falco.test_benign detect.falco.test_review attacks.atomic.test_emulate attacks.stratus.test_emulate \
