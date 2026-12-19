@@ -5,6 +5,7 @@ integer nanoseconds since 0001-01-01T00:00:00Z, including in the JSON report.
 """
 
 import argparse
+from contextlib import closing, nullcontext
 from datetime import date
 import json
 import math
@@ -214,6 +215,11 @@ def _finite_float(value):
 
 
 def read_jsonl(path):
+    """Keep the public materialized interface for callers that need a list."""
+    return list(iter_jsonl(path))
+
+
+def iter_jsonl(path):
     """Read explicit regular files, bounding bytes before decoding each record.
 
     A record's byte cap excludes its LF delimiter. Blank lines are invalid.
@@ -229,7 +235,7 @@ def read_jsonl(path):
                 raise MetricsError("input must be a regular file")
             if info.st_size > MAX_FILE_BYTES:
                 raise MetricsError("file exceeds byte limit")
-            records, total = [], 0
+            count, total = 0, 0
             while True:
                 line = stream.readline(MAX_RECORD_BYTES + 2)
                 if not line:
@@ -242,14 +248,14 @@ def read_jsonl(path):
                     raise MetricsError("record exceeds byte limit")
                 if not record.strip():
                     raise MetricsError("blank JSONL record")
-                if len(records) >= MAX_RECORDS:
+                if count >= MAX_RECORDS:
                     raise MetricsError("record count exceeds limit")
                 decoded = json.loads(record.decode("utf-8"), object_pairs_hook=_object,
                                      parse_constant=_constant, parse_float=_finite_float)
                 if not isinstance(decoded, dict):
                     raise MetricsError("JSONL record must be an object")
-                records.append(decoded)
-            return records
+                count += 1
+                yield decoded
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         if isinstance(exc, MetricsError):
             raise
@@ -269,9 +275,12 @@ def main(argv=None):
         normal_options = (args.normal_alerts, args.normal_start, args.normal_end)
         if any(value is not None for value in normal_options) and not all(value is not None for value in normal_options):
             raise MetricsError("normal options must be supplied together")
-        report = compute_metrics(read_jsonl(args.executions), read_jsonl(args.alerts), args.observed_until,
-                                 normal_alerts=read_jsonl(args.normal_alerts) if args.normal_alerts is not None else None,
-                                 normal_start=args.normal_start, normal_end=args.normal_end)
+        # The normal window can reach a million rows. Pass one record at
+        # a time to the deduplicator and close the file on early rejection.
+        source = closing(iter_jsonl(args.normal_alerts)) if args.normal_alerts is not None else nullcontext()
+        with source as normal:
+            report = compute_metrics(read_jsonl(args.executions), read_jsonl(args.alerts), args.observed_until,
+                                     normal_alerts=normal, normal_start=args.normal_start, normal_end=args.normal_end)
         output = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
     except MetricsError as exc:
         print("error: " + str(exc), file=sys.stderr)

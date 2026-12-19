@@ -4,12 +4,13 @@ A ledger is an operator-reviewed collector export, not authenticated evidence.
 Use explicit source lists and wall-clock windows; idle time is not observation.
 """
 import argparse
+from contextlib import closing
 import json
 import sys
 try:
-    from .detection_metrics import (DAY, MetricsError, normal_window_metrics, read_jsonl, timestamp_ns)
+    from .detection_metrics import (DAY, MetricsError, normal_window_metrics, iter_jsonl, read_jsonl, timestamp_ns)
 except ImportError:
-    from detection_metrics import (DAY, MetricsError, normal_window_metrics, read_jsonl, timestamp_ns)
+    from detection_metrics import (DAY, MetricsError, normal_window_metrics, iter_jsonl, read_jsonl, timestamp_ns)
 
 FIELDS = {'source_id', 'start', 'end', 'healthy', 'event_count', 'workload_count', 'dropped_events', 'receipt'}
 
@@ -79,8 +80,9 @@ def main(argv=None):
     parser.add_argument('--observed-until', required=True)
     args = parser.parse_args(argv)
     try:
-        result = account(read_jsonl(args.coverage), read_jsonl(args.normal_alerts), args.source,
-                         args.start, args.end, args.observed_until)
+        with closing(iter_jsonl(args.normal_alerts)) as alerts:
+            result = account(read_jsonl(args.coverage), alerts, args.source,
+                             args.start, args.end, args.observed_until)
         print(json.dumps(result, sort_keys=True, allow_nan=False))
         return 0
     except (OSError, ValueError, TypeError) as exc:
