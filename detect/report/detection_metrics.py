@@ -73,8 +73,7 @@ def _id(value):
         raise MetricsError("ID exceeds 256 UTF-8 bytes")
 
 
-def _events(records, fields, identity, time_field, cutoff):
-    events = {}
+def _validated(records, fields, time_field, cutoff):
     for count, record in enumerate(records, 1):
         if count > MAX_RECORDS:
             raise MetricsError("record count exceeds limit")
@@ -92,6 +91,12 @@ def _events(records, fields, identity, time_field, cutoff):
             raise MetricsError("invalid ATT&CK technique ID")
         if "disposition" in fields and record["disposition"] not in ("false_positive", "true_positive", "unreviewed"):
             raise MetricsError("invalid normal-alert disposition")
+        yield record, stamp
+
+
+def _events(records, fields, identity, time_field, cutoff):
+    events = {}
+    for record, stamp in _validated(records, fields, time_field, cutoff):
         event_id = record[identity]
         if event_id in events and events[event_id][0] != record:
             raise MetricsError("conflicting duplicate event ID")
@@ -114,12 +119,23 @@ def normal_window_metrics(alerts=None, start=None, end=None):
     start_ns, end_ns = timestamp_ns(start), timestamp_ns(end)
     if start_ns >= end_ns:
         raise MetricsError("normal window must have start before end")
-    events = _events(alerts, _NORMAL_FIELDS, "alert_id", "alerted_at", end_ns)
+    # Only the first occurrence contributes. Keep all three non-key fields
+    # for exact duplicate checks, including the original timestamp spelling.
+    events = {}
     counts = dict.fromkeys(("false_positive", "true_positive", "unreviewed"), 0)
-    for record, stamp in events.values():
+    outside = False
+    for record, stamp in _validated(alerts, _NORMAL_FIELDS, "alerted_at", end_ns):
+        value = (record["rule_id"], record["alerted_at"], record["disposition"])
+        original = events.setdefault(record["alert_id"], value)
+        if original is not value:
+            if original != value:
+                raise MetricsError("conflicting duplicate event ID")
+            continue
         if not start_ns <= stamp < end_ns:
-            raise MetricsError("normal alert outside [start,end)")
+            outside = True
         counts[record["disposition"]] += 1
+    if outside:
+        raise MetricsError("normal alert outside [start,end)")
     return {"available": True, "start_ns": start_ns, "end_ns": end_ns,
             "span_ns": end_ns - start_ns, "span_at_least_seven_days": end_ns - start_ns >= SEVEN_DAYS,
             "counts": counts, "alert_count": len(events), "coverage_verified": False,
