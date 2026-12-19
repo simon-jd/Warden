@@ -251,6 +251,7 @@ def iter_jsonl(path):
                 raise MetricsError("input must be a regular file")
             if info.st_size > MAX_FILE_BYTES:
                 raise MetricsError("file exceeds byte limit")
+            decoder = json.JSONDecoder(object_pairs_hook=_object, parse_constant=_constant, parse_float=_finite_float)
             count, total = 0, 0
             while True:
                 line = stream.readline(MAX_RECORD_BYTES + 2)
@@ -266,8 +267,7 @@ def iter_jsonl(path):
                     raise MetricsError("blank JSONL record")
                 if count >= MAX_RECORDS:
                     raise MetricsError("record count exceeds limit")
-                decoded = json.loads(record.decode("utf-8"), object_pairs_hook=_object,
-                                     parse_constant=_constant, parse_float=_finite_float)
+                decoded = decoder.decode(record.decode("utf-8"))
                 if not isinstance(decoded, dict):
                     raise MetricsError("JSONL record must be an object")
                 count += 1
