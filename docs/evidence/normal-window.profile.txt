@@ -1,0 +1,58 @@
+de3b1da0a8179e8d2bdf394b40c9e0f9e41c6ce3
+         13631164 function calls (13630921 primitive calls) in 7.586 seconds
+
+   Ordered by: cumulative time
+   List reduced from 471 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    7.586    7.586 <frozen runpy>:262(run_path)
+     10/2    0.002    0.000    7.583    3.791 {built-in method builtins.exec}
+        1    0.000    0.000    7.583    7.583 <frozen runpy>:91(_run_module_code)
+        1    0.000    0.000    7.583    7.583 <frozen runpy>:65(_run_code)
+        1    0.000    0.000    7.583    7.583 0:1(<module>)
+        1    0.090    0.090    7.580    7.580 0:259(main)
+        1    0.049    0.049    4.307    4.307 0:128(compute_metrics)
+        1    0.042    0.042    4.258    4.258 0:106(normal_window_metrics)
+        3    1.212    0.404    4.215    1.405 0:75(_events)
+        3    0.597    0.199    3.176    1.059 0:216(read_jsonl)
+   302723    0.448    0.000    2.198    0.000 __init__.py:304(loads)
+   302726    1.383    0.000    2.030    0.000 0:36(timestamp_ns)
+   302723    0.309    0.000    1.335    0.000 decoder.py:340(decode)
+   605446    0.416    0.000    0.752    0.000 0:64(_id)
+   302723    0.451    0.000    0.670    0.000 decoder.py:351(raw_decode)
+   302723    0.351    0.000    0.351    0.000 decoder.py:292(__init__)
+   302726    0.293    0.000    0.293    0.000 {method 'fullmatch' of 're.Pattern' objects}
+   605460    0.236    0.000    0.236    0.000 {method 'match' of 're.Pattern' objects}
+
+
+
+41fa4ae20dddd7669e92dbd71126bcba1d5815c4
+         12723007 function calls (12722764 primitive calls) in 7.881 seconds
+
+   Ordered by: cumulative time
+   List reduced from 476 to 18 due to restriction <18>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    7.881    7.881 <frozen runpy>:262(run_path)
+     10/2    0.002    0.000    7.878    3.939 {built-in method builtins.exec}
+        1    0.000    0.000    7.878    7.878 <frozen runpy>:91(_run_module_code)
+        1    0.000    0.000    7.878    7.878 <frozen runpy>:65(_run_code)
+        1    0.000    0.000    7.878    7.878 1:1(<module>)
+        1    0.000    0.000    7.876    7.876 1:281(main)
+        1    0.028    0.028    7.869    7.869 1:145(compute_metrics)
+        1    0.321    0.321    7.841    7.841 1:112(normal_window_metrics)
+   302726    1.167    0.000    7.334    0.000 1:76(_validated)
+   302726    0.742    0.000    2.844    0.000 1:238(iter_jsonl)
+   302726    1.496    0.000    2.226    0.000 1:37(timestamp_ns)
+   302723    0.436    0.000    1.659    0.000 decoder.py:340(decode)
+   605446    0.470    0.000    0.837    0.000 1:65(_id)
+   302723    0.591    0.000    0.765    0.000 decoder.py:351(raw_decode)
+   302726    0.336    0.000    0.336    0.000 {method 'fullmatch' of 're.Pattern' objects}
+   605460    0.306    0.000    0.306    0.000 {method 'match' of 're.Pattern' objects}
+1514088/1514052    0.199    0.000    0.199    0.000 {built-in method builtins.len}
+   302766    0.186    0.000    0.186    0.000 {method 'setdefault' of 'dict' objects}
+
+
+
+p50/95/99/99.9 [4.021222495939583, 4.20503817894496, 4.20503817894496, 4.20503817894496] median 4.074009281990584 peak KiB 345276
+p50/95/99/99.9 [2.8144730440108106, 3.7490117279812694, 3.7490117279812694, 3.7490117279812694] median 2.9455698854872026 peak KiB 146908
